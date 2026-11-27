@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e2d">
+  <title>AgroSense | Monitor de cafetal</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/terrain.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="AgroSense inicio">
+        <span class="logo" aria-hidden="true"><span class="bean"></span><span class="leaf"></span></span>
+        <span><strong>AgroSense</strong><small>CAFÉ · MONITOREO AMBIENTAL</small></span>
+      </a>
+      <div class="side-label">ESTACIÓN DE CULTIVO</div>
+      <div class="farm-card"><span class="farm-icon">⌂</span><span><b>Finca demostrativa</b><small>Escenario sintético</small></span><i></i></div>
+      <div class="side-label modes-label">MODO DE TRABAJO</div>
+      <button class="mode active" data-mode="live"><span>◉</span><span><b>Tiempo real</b><small>Flujo de lecturas</small></span></button>
+      <button class="mode" data-mode="json"><span>▤</span><span><b>Generar JSON</b><small>Simulación por periodo</small></span></button>
+      <div class="side-note"><span>✳</span><p><b>Datos para aprender</b><br>El simulador crea escenarios sintéticos ajustables. No reemplaza una estación meteorológica ni una recomendación agronómica.</p></div>
+      <div class="sidebar-foot">PROTOTIPO ACADÉMICO <span>v0.1</span></div>
+    </aside>
+    <main>
+      <header class="topbar"><div><div class="eyebrow">MONITOREO AMBIENTAL · CAFETAL</div><h1>Hola, caficultor <span>☀</span></h1><p>Observa cómo cambia el ambiente de tu cultivo.</p></div><div class="connection"><span class="pulse" id="connectionDot"></span><span id="connectionText">Listo para iniciar</span></div></header>
+      <section class="toolbar"><div class="tabs"><button class="tab active" data-mode="live">Flujo en vivo</button><button class="tab" data-mode="json">Datos por periodo</button></div><div class="toolbar-actions"><button class="button secondary" id="resetBtn">Restablecer</button><button class="button primary" id="primaryBtn">▶ &nbsp;Iniciar simulación</button></div></section>
+      <section class="layout">
+        <div class="main-column">
+          <section class="panel terrain-panel">
+            <div class="panel-head"><div><div class="eyebrow">DISTRIBUCIÓN ESPACIAL</div><h2>Terreno y sensores</h2></div><span class="map-badge" id="mapBadge">Vista del cafetal</span></div>
+            <div class="terrain-toolbar"><div class="terrain-fields"><label>Ancho <span><input id="terrainWidth" type="number" min="10" max="5000" value="100"> m</span></label><label>Largo <span><input id="terrainLength" type="number" min="10" max="5000" value="80"> m</span></label><label>Forma <select id="terrainShape"><option value="rectangular">Rectangular</option><option value="poligonal">Poligonal</option></select></label></div><div class="terrain-actions"><button class="button secondary" id="drawPolygonBtn">Dibujar polígono</button><button class="button secondary" id="manualSensorsBtn">Colocar sensores</button><button class="button secondary" id="undoMapBtn">Deshacer punto</button><button class="button secondary" id="autoSensorsBtn">Distribuir automáticamente</button></div></div>
+            <div class="map-wrap" id="mapWrap"><canvas id="terrainCanvas" aria-label="Plano interactivo del terreno"></canvas><div class="map-hint" id="mapHint">Sensores distribuidos automáticamente · cambia el ancho, largo o forma del terreno</div></div>
+            <div class="map-foot"><span><i class="map-dot"></i> Sensor</span><span><i class="map-zone"></i> Zona aproximada por franjas</span><span id="mapSensorCount">12 sensores</span></div>
+          </section>
+          <section class="panel chart-panel">
+            <div class="panel-head"><div><div class="eyebrow">CONDICIONES DEL CULTIVO</div><h2 id="chartTitle">Lecturas en tiempo real</h2></div><div class="live-tag" id="liveTag"><span class="pulse"></span> EN VIVO</div></div>
+            <div class="legend"><span><i class="legend-dot temp"></i>Temperatura del aire</span><span><i class="legend-dot soil"></i>Humedad del suelo</span><span><i class="legend-dot air"></i>Humedad del aire</span></div>
+            <div class="chart-wrap"><canvas id="chart" aria-label="Gráfico de variables ambientales"></canvas><div class="empty-state" id="emptyState"><div class="empty-icon">⌁</div><b>Esperando las primeras lecturas</b><span>Inicia la simulación para ver el flujo ambiental.</span></div></div>
+            <div class="chart-foot"><span id="chartRange">Se mostrarán las lecturas más recientes</span><span id="readingCount">0 lecturas</span></div>
+          </section>
+          <div class="metrics">
+            <article class="metric-card"><div class="metric-top"><span class="metric-symbol amber">☼</span><span class="metric-label">TEMPERATURA</span><span class="metric-trend" id="tempTrend">--</span></div><div class="metric-value"><strong id="tempValue">--</strong><span>°C</span></div><div class="metric-foot">Aire a la altura del cultivo</div><div class="sparkline" id="sparkTemp"></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-symbol blue">≈</span><span class="metric-label">HUMEDAD DEL AIRE</span><span class="metric-trend" id="airTrend">--</span></div><div class="metric-value"><strong id="airValue">--</strong><span>%</span></div><div class="metric-foot">Humedad relativa</div><div class="sparkline" id="sparkAir"></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-symbol green">⌁</span><span class="metric-label">HUMEDAD DEL SUELO</span><span class="metric-trend" id="soilTrend">--</span></div><div class="metric-value"><strong id="soilValue">--</strong><span>%</span></div><div class="metric-foot">Indicador volumétrico simulado</div><div class="sparkline" id="sparkSoil"></div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-symbol rain">☂</span><span class="metric-label">PRECIPITACIÓN</span><span class="metric-trend muted">AHORA</span></div><div class="metric-value"><strong id="rainValue">--</strong><span>mm</span></div><div class="metric-foot">Lluvia en el intervalo actual</div><div class="sparkline" id="sparkRain"></div></article>
+          </div>
+          <section class="panel readings-panel"><div class="panel-head"><div><div class="eyebrow">ACTIVIDAD RECIENTE</div><h2>Últimas lecturas</h2></div><span class="reading-total" id="tableCount">0 registros</span></div><div class="table-scroll"><table><thead><tr><th>HORA</th><th>SENSOR</th><th>TEMP.</th><th>HUM. AIRE</th><th>HUM. SUELO</th><th>LLUVIA</th></tr></thead><tbody id="rows"><tr class="placeholder"><td colspan="6">Todavía no hay lecturas. Inicia una simulación.</td></tr></tbody></table></div></section>
+        </div>
+        <aside class="config-column">
+          <section class="panel config-panel"><div class="panel-head compact"><div><div class="eyebrow">CONFIGURA TU ESCENARIO</div><h2>Parámetros</h2></div><span class="sliders">☷</span></div>
+            <label class="field-label" for="days">Duración simulada <span id="daysOut">2 días</span></label><input id="days" type="range" min="0.25" max="14" step="0.25" value="2">
+            <label class="field-label" for="interval">Intervalo de lectura <span>minutos</span></label><select id="interval"><option value="5">Cada 5 minutos</option><option value="15">Cada 15 minutos</option><option value="30" selected>Cada 30 minutos</option><option value="60">Cada hora</option><option value="180">Cada 3 horas</option><option value="360">Cada 6 horas</option></select>
+            <label class="field-label" for="sensors">Sensores distribuidos <span id="sensorsOut">12 sensores</span></label><input id="sensors" type="range" min="3" max="60" step="3" value="12">
+            <label class="field-label" for="altitude">Altitud de referencia <span id="altitudeOut">1600 m</span></label><input id="altitude" type="range" min="800" max="2400" step="50" value="1600">
+            <label class="field-label" for="shade">Sombra aproximada <span id="shadeOut">45%</span></label><input id="shade" type="range" min="0" max="90" step="5" value="45">
+            <label class="field-label" for="scenario">Escenario ambiental</label><select id="scenario"><option value="normal">Condiciones variables normales</option><option value="sequía localizada">Déficit de humedad localizado</option><option value="exceso de humedad">Exceso de humedad localizado</option><option value="ola de calor">Ola de calor</option><option value="lluvia intensa">Episodio de lluvia intensa</option></select>
+            <details class="advanced"><summary>Opciones reproducibles</summary><label class="field-label" for="seed">Semilla aleatoria</label><input class="text-input" id="seed" type="number" value="42" min="0" max="4294967295"><label class="field-label" for="start">Inicio de los datos</label><input class="text-input" id="start" type="datetime-local" value="2026-01-15T06:00"></details>
+            <div class="config-foot"><span class="info-dot">i</span><span>Los valores son simulados y configurables; no son límites de cultivo recomendados.</span></div>
+          </section>
+          <section class="panel status-panel"><div class="status-title"><span class="status-leaf">✿</span><b>Estado del simulador</b></div><div class="status-row"><span>Fuente de datos</span><b id="sourceLabel">Sin iniciar</b></div><div class="status-row"><span>Sensores activos</span><b id="activeSensors">—</b></div><div class="status-row"><span>Escenario</span><b id="scenarioLabel">—</b></div><div class="status-row"><span>Alertas inyectadas</span><b id="anomalyCount">0</b></div></section>
+        </aside>
+      </section>
+      <footer>AgroSense <span>·</span> Proyecto académico de monitoreo ambiental de cafetales <span>·</span> Los datos no representan mediciones de una finca real.</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

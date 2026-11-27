@@ -1,0 +1,1 @@
+"""Independent course-algorithm implementations."""
